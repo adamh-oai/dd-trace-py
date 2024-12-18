@@ -62,6 +62,12 @@ jobs:
       cibw_build: 'cp312*'
       cibw_prerelease_pythons: 'True'
 
+  build_wheels_py313:
+    uses: ./.github/workflows/build_python_3.yml
+    with:
+      cibw_build: 'cp313*'
+      cibw_skip: '*-win32 *-win_amd64'
+
   build_sdist:
     name: Build source distribution
     runs-on: ubuntu-latest
