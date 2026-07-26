@@ -29,8 +29,9 @@ endif()
 set(ECHION_COMMIT "b2f2d49f2f5d5c4dd78d1d9b83280db8ac2949c0" CACHE STRING "Commit hash of echion to use")
 FetchContent_Declare(
     echion
-    GIT_REPOSITORY "https://github.com/sanchda/echion.git"
-    GIT_TAG ${ECHION_COMMIT}
+    URL "https://github.com/sanchda/echion/archive/${ECHION_COMMIT}.tar.gz"
+    URL_HASH SHA256=e2068b2a6d5ab1494adbcee35575ce2dec50726b32c4f3f93b9ca78c57d9b1d3
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_GetProperties(echion)
 if(NOT echion_POPULATED)
