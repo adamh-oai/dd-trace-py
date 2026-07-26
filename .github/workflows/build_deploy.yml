@@ -31,38 +31,69 @@ on:
     - cron:  0 2 * * 2-6
 
 jobs:
+  build_openai_py313_wheel:
+    name: Build OpenAI Python 3.13 Linux wheel
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build Python 3.13 manylinux wheel
+        uses: pypa/cibuildwheel@v2.22.0
+        env:
+          CIBW_BUILD: cp313-manylinux_x86_64
+          CIBW_ARCHS_LINUX: x86_64
+          CIBW_ENVIRONMENT: SETUPTOOLS_SCM_PRETEND_VERSION=2.8.0
+          CIBW_TEST_REQUIRES: wrapt
+
+      - name: Upload Python 3.13 manylinux wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: ddtrace-cp313-manylinux-x86_64
+          path: wheelhouse/ddtrace-2.8.0-cp313-*.whl
+          if-no-files-found: error
+
   build_wheels_py37:
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/build_python_3.yml
     with:
       cibw_build: 'cp37*'
 
   build_wheels_py38:
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/build_python_3.yml
     with:
       cibw_build: 'cp38*'
 
   build_wheels_py39:
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/build_python_3.yml
     with:
       cibw_build: 'cp39*'
 
   build_wheels_py310:
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/build_python_3.yml
     with:
       cibw_build: 'cp310*'
 
   build_wheels_py311:
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/build_python_3.yml
     with:
       cibw_build: 'cp311*'
 
   build_wheels_py312:
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/build_python_3.yml
     with:
       cibw_build: 'cp312*'
       cibw_prerelease_pythons: 'True'
 
   build_wheels_py313:
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/build_python_3.yml
     with:
       cibw_build: 'cp313*'
@@ -70,6 +101,7 @@ jobs:
 
   build_sdist:
     name: Build source distribution
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3

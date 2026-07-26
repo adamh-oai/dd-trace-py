@@ -435,7 +435,7 @@ if not IS_PYSTON:
 
         ext_modules.append(CMakeExtension("ddtrace.appsec._iast._taint_tracking._native", source_dir=IAST_DIR))
 
-    if platform.system() == "Linux" and is_64_bit_python():
+    if platform.system() == "Linux" and is_64_bit_python() and sys.version_info < (3, 13):
         ext_modules.append(
             CMakeExtension(
                 "ddtrace.internal.datadog.profiling.ddup._ddup",
