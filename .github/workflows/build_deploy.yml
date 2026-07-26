@@ -57,19 +57,27 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Determine OpenAI wheel version
+        id: openai-wheel-version
+        shell: bash
+        run: |
+          source_sha="$(git log -1 --format=%H -- ddtrace)"
+          test "${#source_sha}" -eq 40
+          echo "version=2.8.7+oai.${source_sha:0:12}" >> "$GITHUB_OUTPUT"
+
       - name: Build wheel
         uses: pypa/cibuildwheel@v2.22.0
         env:
           CIBW_BUILD: ${{ matrix.python_tag }}-${{ matrix.platform.build_tag }}
           CIBW_ARCHS: ${{ matrix.platform.arch }}
-          CIBW_ENVIRONMENT: SETUPTOOLS_SCM_PRETEND_VERSION=2.8.0 MACOSX_DEPLOYMENT_TARGET=15.0
+          CIBW_ENVIRONMENT: SETUPTOOLS_SCM_PRETEND_VERSION=${{ steps.openai-wheel-version.outputs.version }} MACOSX_DEPLOYMENT_TARGET=15.0
           CIBW_TEST_REQUIRES: wrapt
 
       - name: Upload wheel
         uses: actions/upload-artifact@v4
         with:
           name: ddtrace-${{ matrix.python_tag }}-${{ matrix.platform.name }}
-          path: wheelhouse/ddtrace-2.8.0-${{ matrix.python_tag }}-*.whl
+          path: wheelhouse/ddtrace-${{ steps.openai-wheel-version.outputs.version }}-${{ matrix.python_tag }}-*.whl
           if-no-files-found: error
 
   build_wheels_py37:
