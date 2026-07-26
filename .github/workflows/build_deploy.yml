@@ -31,28 +31,45 @@ on:
     - cron:  0 2 * * 2-6
 
 jobs:
-  build_openai_py313_wheel:
-    name: Build OpenAI Python 3.13 Linux wheel
+  build_openai_wheels:
+    name: Build OpenAI ${{ matrix.python_tag }} ${{ matrix.platform.name }} wheel
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python_tag: [cp312, cp313]
+        platform:
+          - name: manylinux-x86_64
+            runner: ubuntu-latest
+            build_tag: manylinux_x86_64
+            arch: x86_64
+          - name: manylinux-aarch64
+            runner: ubuntu-24.04-arm
+            build_tag: manylinux_aarch64
+            arch: aarch64
+          - name: macos-arm64
+            runner: macos-15
+            build_tag: macosx_arm64
+            arch: arm64
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Build Python 3.13 manylinux wheel
+      - name: Build wheel
         uses: pypa/cibuildwheel@v2.22.0
         env:
-          CIBW_BUILD: cp313-manylinux_x86_64
-          CIBW_ARCHS_LINUX: x86_64
-          CIBW_ENVIRONMENT: SETUPTOOLS_SCM_PRETEND_VERSION=2.8.0
+          CIBW_BUILD: ${{ matrix.python_tag }}-${{ matrix.platform.build_tag }}
+          CIBW_ARCHS: ${{ matrix.platform.arch }}
+          CIBW_ENVIRONMENT: SETUPTOOLS_SCM_PRETEND_VERSION=2.8.0 MACOSX_DEPLOYMENT_TARGET=15.0
           CIBW_TEST_REQUIRES: wrapt
 
-      - name: Upload Python 3.13 manylinux wheel
+      - name: Upload wheel
         uses: actions/upload-artifact@v4
         with:
-          name: ddtrace-cp313-manylinux-x86_64
-          path: wheelhouse/ddtrace-2.8.0-cp313-*.whl
+          name: ddtrace-${{ matrix.python_tag }}-${{ matrix.platform.name }}
+          path: wheelhouse/ddtrace-2.8.0-${{ matrix.python_tag }}-*.whl
           if-no-files-found: error
 
   build_wheels_py37:
