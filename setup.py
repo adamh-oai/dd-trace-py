@@ -17,6 +17,7 @@ from setuptools.command.build_py import build_py as BuildPyCommand  # isort: ski
 from pathlib import Path  # isort: skip
 from pkg_resources import get_build_platform  # isort: skip
 from distutils.command.clean import clean as CleanCommand  # isort: skip
+from distutils.command.install_data import install_data as InstallDataCommand  # isort: skip
 
 
 try:
@@ -231,6 +232,16 @@ class LibraryDownloader(BuildPyCommand):
         CleanLibraries.remove_artifacts()
         LibDDWafDownload.run()
         BuildPyCommand.run(self)
+
+
+class InstallDataInSitePackages(InstallDataCommand):
+    def finalize_options(self):
+        self.set_undefined_options(
+            "install",
+            ("install_lib", "install_dir"),
+            ("root", "root"),
+            ("force", "force"),
+        )
 
 
 class CleanLibraries(CleanCommand):
@@ -466,6 +477,8 @@ else:
 setup(
     name="ddtrace",
     packages=find_packages(exclude=["tests*", "benchmarks*"]),
+    py_modules=["_oai_ddtrace_import_hook"],
+    data_files=[("", ["00_oai_ddtrace_import_hook.pth"])],
     package_data={
         "ddtrace": ["py.typed"],
         "ddtrace.appsec": ["rules.json"],
@@ -480,6 +493,7 @@ setup(
         "build_ext": CMakeBuild,
         "build_py": LibraryDownloader,
         "clean": CleanLibraries,
+        "install_data": InstallDataInSitePackages,
     },
     setup_requires=["setuptools_scm[toml]>=4", "cython", "cmake>=3.24.2,<3.28"],
     ext_modules=ext_modules

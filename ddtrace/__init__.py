@@ -1,5 +1,10 @@
 import sys
+import traceback
 import warnings
+
+
+if "oai_tracing_init" not in sys.modules:
+    _import_without_init = traceback.format_stack()
 
 LOADED_MODULES = frozenset(sys.modules.keys())
 
